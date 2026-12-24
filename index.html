@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrazoAula IA</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #163047;
+}
+header {
+  background: #102b46;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 34px; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+  background: white;
+}
+button {
+  background: #087f8c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-size: 15px;
+  cursor: pointer;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+section {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px #00000010;
+}
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 16px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+}
+textarea { min-height: 90px; }
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TrazoAula IA</h1>
+  <p>Planeación didáctica inteligente</p>
+  <p>Nueva Escuela Mexicana</p>
+</header>
+
+<nav>
+  <button onclick="mostrar('inicio')">Inicio</button>
+  <button onclick="mostrar('nueva')">Nueva planeación</button>
+  <button onclick="mostrar('guardadas')">Mis planeaciones</button>
+</nav>
+
+<main>
+<section id="inicio">
+  <h2>Bienvenido a TrazoAula IA</h2>
+  <p>Un espacio diseñado para apoyar a los docentes de educación básica en la construcción de sus planeaciones didácticas.</p>
+  <button onclick="mostrar('nueva')">Comenzar planeación</button>
+</section>
+
+<section id="nueva" hidden>
+<h2>Nueva planeación didáctica</h2>
+
+<form id="planeacion">
+
+<label>Nombre del docente</label>
+<input name="docente" required>
+
+<label>Escuela</label>
+<input name="escuela">
+
+<label>Ciclo escolar</label>
+<input name="ciclo" value="2026-2027">
+
+<label>Fase educativa</label>
+<select name="fase" required>
+<option value="">Seleccionar fase</option>
+<option>Fase 2 - Preescolar</option>
+<option>Fase 3 - Primaria</option>
+<option>Fase 4 - Primaria</option>
+<option>Fase 5 - Primaria</option>
+<option>Fase 6 - Secundaria</option>
+</select>
+
+<label>Grado y grupo</label>
+<input name="grado" required>
+
+<label>Campo formativo</label>
+<select name="campo">
+<option>Lenguajes</option>
+<option>Saberes y Pensamiento Científico</option>
+<option>Ética, Naturaleza y Sociedades</option>
+<option>De lo Humano y lo Comunitario</option>
+</select>
+
+<label>Disciplina</label>
+<input name="disciplina">
+
+<label>Periodo de evaluación</label>
+<select name="periodo">
+<option>Primer periodo</option>
+<option>Segundo periodo</option>
+<option>Tercer periodo</option>
+</select>
+
+<label>Nombre del proyecto</label>
+<input name="proyecto" required>
+
+<label>Problemática del contexto</label>
+<textarea name="problematica"></textarea>
+
+<label>Contenido</label>
+<textarea name="contenido"></textarea>
+
+<label>Proceso de Desarrollo de Aprendizaje (PDA)</label>
+<textarea name="pda"></textarea>
+
+<label>Metodología</label>
+<select name="metodologia">
+<option>Aprendizaje Basado en Proyectos Comunitarios</option>
+<option>Aprendizaje Basado en Indagación (STEAM)</option>
+<option>Aprendizaje Basado en Problemas</option>
+<option>Aprendizaje Servicio</option>
+<option>Otra metodología</option>
+</select>
+
+<label>Número de sesiones</label>
+<input type="number" name="sesiones" min="1" value="10">
+
+<br><br>
+<button type="submit">Guardar planeación</button>
+</form>
+</section>
+
+<section id="guardadas" hidden>
+<h2>Mis planeaciones</h2>
+<div id="lista"></div>
+</section>
+</main>
+
+<footer>
+TrazoAula IA · Prototipo 0.1
+<br>
+Educación, innovación y práctica docente.
+</footer>
+
+<script>
+function mostrar(id) {
+  document.querySelectorAll("main section").forEach(s => {
+    s.hidden = s.id !== id;
+  });
+  if (id === "guardadas") cargar();
+}
+
+function obtener() {
+  return JSON.parse(localStorage.getItem("trazoaula") || "[]");
+}
+
+document.getElementById("planeacion").addEventListener("submit", function(e) {
+  e.preventDefault();
+  try {
+    const datos = Object.fromEntries(new FormData(this));
+    const registros = obtener();
+    registros.push(datos);
+    localStorage.setItem("trazoaula", JSON.stringify(registros));
+    alert("Planeación guardada correctamente.");
+    this.reset();
+    mostrar("guardadas");
+  } catch (error) {
+    alert("No fue posible guardar la planeación.");
+  }
+});
+
+function cargar() {
+  const lista = document.getElementById("lista");
+  lista.replaceChildren();
+  const registros = obtener();
+
+  if (!registros.length) {
+    lista.textContent = "Todavía no tienes planeaciones guardadas.";
+    return;
+  }
+
+  registros.forEach(datos => {
+    const tarjeta = document.createElement("section");
+    const titulo = document.createElement("h3");
+    titulo.textContent = datos.proyecto;
+    tarjeta.appendChild(titulo);
+
+    Object.entries(datos).forEach(([clave, valor]) => {
+      const parrafo = document.createElement("p");
+      parrafo.textContent = clave + ": " + valor;
+      tarjeta.appendChild(parrafo);
+    });
+
+    lista.appendChild(tarjeta);
+  });
+}
+</script>
+
+</body>
+</html>
